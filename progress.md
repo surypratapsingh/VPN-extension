@@ -1,7 +1,3 @@
-## 2026-12-06 Health pass (c44)
-- Done: a stuck "connecting" state (worker stopped mid-race) is now reset when the popup opens; IPv4 octets above 255 are rejected; local install path removed from README. Tests: node tests/background.test.js, all pass; each fix fails without its change.
-- Next: review and merge branch c44/vpn-extension-health. site/index.html left untouched (owner decision on the name).
-
 # Progress Log
 Newest entry first. Each entry: Done / In progress / Next / Blockers.
 
