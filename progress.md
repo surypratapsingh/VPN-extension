@@ -1,6 +1,10 @@
 # Progress Log
 Newest entry first. Each entry: Done / In progress / Next / Blockers.
 
+## 2026-12-06 Health pass (c44)
+- Done: a stuck "connecting" state (worker stopped mid-race) is now reset when the popup opens; IPv4 octets above 255 are rejected; local install path removed from README. Tests: node tests/background.test.js, all pass; each fix fails without its change.
+- Next: review and merge branch c44/vpn-extension-health. site/index.html left untouched (owner decision on the name).
+
 ## 2026-11-08 - V3 Docs + final summary
 - Done: README.md documents auto-switch (what it does, same-country, 60s/2-failure/30s rules, popup note, how to turn off via Options), the two extra sources (HProxy + monosans/proxy-list, <10 thin-country merge, labels-are-hints), updated test count (54 -> 55). Banking/logins/privacy warning kept, unchanged. plan.md: both next-improvement items ticked with test evidence. decisions.md: entries for V1 (thresholds, no new permission, Edge signature), V2 (sources + why, 3s cap, fallback order), and the Edge fix.
 - Tested: `node tests/background.test.js` ALL PASSED (55 checks); `node tests/e2e-popup.js` PASSED (Edge installed at default path; connect/rotate/refresh/disconnect, 0 JS errors).
