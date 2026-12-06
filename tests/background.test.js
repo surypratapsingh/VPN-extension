@@ -396,6 +396,19 @@ function check(name, cond, detail = "") {
   const r24c = await e24c.connect({ type: "CONNECT_CUSTOM", serverId: "l" });
   check("very long label: short message, no crash", r24c.final.status === "disconnected" && (r24c.final.lastError || "").length < 80, `${(r24c.final.lastError || "").length} chars`);
 
+  // --- 25. R44: a stuck "connecting" state (worker stopped mid-race) is cleared on the next popup open
+  const e25 = env({ pool: [listing("10.8.0.1", 1080, "DE", 99)], seed: { state: { status: "connecting", target: "DE", updatedAt: Date.now() - 120000 } } });
+  const i25 = await e25.send({ type: "GET_INIT" });
+  check("stale connecting state is reset to disconnected", i25.state.status === "disconnected" && e25.log.applied.includes("CLEARED"), i25.state.status);
+  const e25b = env({ pool: [listing("10.8.0.1", 1080, "DE", 99)], seed: { state: { status: "connecting", target: "DE", updatedAt: Date.now() } } });
+  const i25b = await e25b.send({ type: "GET_INIT" });
+  check("fresh connecting state is left alone", i25b.state.status === "connecting", i25b.state.status);
+
+  // --- 26. R44: addresses with an octet above 255 are not real hosts and are dropped from the list
+  const e26 = env({ pool: [listing("10.8.0.1", 1080, "DE", 99), listing("999.1.1.1", 1080, "DE", 98), listing("10.8.0.256", 1080, "DE", 97)] });
+  const i26 = await e26.send({ type: "GET_INIT" });
+  check("octets above 255 are dropped from the pool", i26.countries.length === 1 && i26.countries[0].count === 1, JSON.stringify(i26.countries));
+
   console.log(failures ? `\n${failures} FAILED` : "\nALL PASSED");
   process.exit(failures ? 1 : 0);
 })();

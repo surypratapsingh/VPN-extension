@@ -153,7 +153,7 @@ const LIST_TTL_MS = 10 * 60 * 1000;
 // ~10% of live proxies answer, and those make browsing slow anyway.
 const PROBE_TIMEOUT_MS = 5000;
 const MAX_CANDIDATES = 18;
-const IPV4 = /^(\d{1,3}\.){3}\d{1,3}$/;
+const IPV4 = /^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
 
 let refreshing = null;
 
@@ -167,6 +167,14 @@ async function setState(patch) {
 async function getState() {
   const { state = { status: "disconnected" } } = await chrome.storage.local.get("state");
   return state;
+}
+
+// A connect attempt takes well under 40s. If the worker was stopped mid-race (or the browser
+// restarted), "connecting" would stay forever and the popup could never connect again.
+const STALE_CONNECTING_MS = 40 * 1000;
+async function recoverStaleConnecting() {
+  const state = await getState();
+  if (state.status === "connecting" && Date.now() - (state.updatedAt || 0) > STALE_CONNECTING_MS) await disconnect();
 }
 
 function refreshPool() {
@@ -519,6 +527,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     try {
       switch (message.type) {
         case "GET_INIT": {
+          await recoverStaleConnecting();
           const [countries, servers, state] = await Promise.all([
             getCountries().catch(() => []),
             getCustomServers(),
