@@ -226,6 +226,23 @@ async function getCountries() {
   return [...byCountry.values()].sort((a, b) => a.countryName.localeCompare(b.countryName));
 }
 
+// Saved servers come from a form: trim text, upper-case the country code (the popup flag and the
+// exit-country check expect "DE", not "de"), and store the port as a number.
+function cleanServers(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((s) => s && typeof s === "object")
+    .map((s) => ({
+      id: String(s.id ?? ""),
+      label: String(s.label ?? "").trim().slice(0, 80),
+      country: String(s.country ?? "").trim().toUpperCase().slice(0, 2),
+      host: String(s.host ?? "").trim(),
+      port: Number(s.port),
+      username: String(s.username ?? ""),
+      password: String(s.password ?? "")
+    }));
+}
+
 async function getCustomServers() {
   const { servers = [] } = await chrome.storage.local.get("servers");
   return servers.filter((s) => s.host && s.host !== "REPLACE_ME");
@@ -552,7 +569,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse({ ok: true });
           break;
         case "SAVE_SERVERS":
-          await chrome.storage.local.set({ servers: message.servers });
+          await chrome.storage.local.set({ servers: cleanServers(message.servers) });
           sendResponse({ ok: true });
           break;
         case "GET_SETTINGS":
